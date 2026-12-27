@@ -135,7 +135,7 @@ TEMPLATES = [
 DATABASES = {
     "default": {
         "ENGINE": config("PGDB_ENGINE", default="django.db.backends.postgresql"),
-        "NAME": config("PGDB_NAME", default="micro"),
+        "NAME": config("PGDB_NAME", default="shop-users"),
         "USER": config("PGDB_USER", default="postgres"),
         "PASSWORD": config("PGDB_PASS", default=""),
         "HOST": config("PGDB_HOST", default="127.0.0.1"),
@@ -335,7 +335,7 @@ LOGGING = {
 }
 
 # Authentication
-# AUTH_USER_MODEL = "accounts.User"
+AUTH_USER_MODEL = "users.User"
 # LOGIN_REDIRECT_URL = "accounts:login"
 # LOGOUT_REDIRECT_URL = "home"
 # LOGIN_URL = "accounts:login"
