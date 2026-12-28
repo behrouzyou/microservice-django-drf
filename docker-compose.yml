@@ -9,6 +9,7 @@ services:
     depends_on:
       - user-service
       - catalog-service
+      - cart-service
       
   rabbitmq:
     image: rabbitmq:latest
@@ -86,7 +87,31 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
+ 
+  catalog-worker:
+    build:
+      context: ./services/catalog-service
+    container_name: shop-catalog-worker
+    command: celery -A config worker --loglevel=info
+    env_file:
+      - ./services/catalog-service/.env
+    depends_on:
+      - catalog-db
+      - redis
+      - rabbitmq
 
+  cart-service:
+    build:
+      context: ./services/cart-service
+    container_name: shop-cart-service
+    command: python manage.py runserver 0.0.0.0:8002
+    ports:
+      - "8002:8002"
+    env_file:
+      - ./services/cart-service/.env
+    depends_on:
+      - redis
+      - catalog-service
 
 volumes:
   user_postgres_data:
