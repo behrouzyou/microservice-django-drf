@@ -10,6 +10,15 @@ services:
       - user-service
       - catalog-service
       
+  rabbitmq:
+    image: rabbitmq:latest
+    container_name: shop-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:1567"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
 
 
   user-service:
@@ -83,3 +92,5 @@ volumes:
   user_postgres_data:
   catalog_postgres_data:
   redis_data:
+  rabbitmq_data:
+

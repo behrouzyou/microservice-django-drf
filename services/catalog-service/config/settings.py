@@ -171,3 +171,30 @@ CKEDITOR_CONFIGS = {
         'toolbar':'full'
     }
 }
+
+
+# ---------------------------------------------------------------------------
+# Cache / sessions — driven by REDIS_URL (was hard-coded to 127.0.0.1)
+# ---------------------------------------------------------------------------
+REDIS_URL = config("REDIS_URL_DOCKER", default="")
+USE_REDIS = config("REDIS", default=bool(REDIS_URL), cast=bool)
+
+if USE_REDIS and REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+            "TIMEOUT": 60,
+            "KEY_PREFIX": "catalog"
+
+        }
+    }
+    SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "unique-snowflake",
+        }
+    }
+    SESSION_ENGINE = "django.contrib.sessions.backends.db"
