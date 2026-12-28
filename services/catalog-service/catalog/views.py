@@ -1,10 +1,13 @@
-from rest_framework import viewsets
-from rest_framework.views import APIView
 from django.core.cache import cache
+from django.db import transaction
+from rest_framework import viewsets
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
+from .messaging.rabbitmq import publish_event
 from .models import Category, Product
 from .serializers import CategorySerializer, ProductSerializer
+
 
 class HealthCheckView(APIView):
     def get(self, request):
@@ -35,6 +38,19 @@ class ProductViewSet(viewsets.ModelViewSet):
     def create(self, request, *args, **kwargs):
         response =  super().create(request, *args, **kwargs)
         cache.delete("product_list")
+        if response.status_code == 201:
+            
+            with transaction.atomic():
+                product = Product.objects.get(pk=response.data['id'])
+                publish_event('product.created',{
+                "id": product.id,
+                "name": product.name,
+                "description": product.description,
+                "slug":product.slug,
+                "price": str(product.price),
+                "stock": product.stock,
+                
+            })
         return response
     
     def update(self, request, *args, **kwargs):
