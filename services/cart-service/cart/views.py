@@ -2,15 +2,9 @@ from django.core.cache import cache
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
 
 from .clients.catalog import CatalogServiceError, get_product
-
-
-def get_user_id(request):
-    user_id = request.headers.get("X-User-ID")
-    if not user_id:
-        return None
-    return user_id
 
 
 def get_cart_key(user_id):
@@ -23,23 +17,19 @@ class HealthCheckView(APIView):
 
 
 class CartView(APIView):
+    permission_classes = [IsAuthenticated]
+
     def get(self, request):
-        user_id = get_user_id(request)
-
-        if not user_id:
-            return Response({"detail": "X-User-ID header is required."}, status=status.HTTP_400_BAD_REQUEST)
-
+        user_id = request.user.id
         cart = cache.get(get_cart_key(user_id), {"items":[]})
         return Response(cart)
 
 
 class CartItemView(APIView):
+    permission_classes = [IsAuthenticated]
+
     def post(self, request):
-        user_id = get_user_id(request)
-
-        if not user_id:
-            return Response({"detail": "X-User-ID header is required."}, status=status.HTTP_400_BAD_REQUEST)
-
+        user_id = request.user.id
         product_id = request.data.get("product_id")
         quantity = request.data.get("quantity", 1)
 
@@ -53,7 +43,7 @@ class CartItemView(APIView):
 
         if quantity <= 0:
             return Response({"detail": "quantity must be greater than zero."}, status=status.HTTP_400_BAD_REQUEST)
-        
+
         try:
             product = get_product(product_id)
         except CatalogServiceError as exc:
@@ -64,7 +54,7 @@ class CartItemView(APIView):
 
         if not product["is_active"]:
             return Response({"detail": "Product is not active."}, status=status.HTTP_400_BAD_REQUEST)
-       
+
         key = get_cart_key(user_id)
         cart = cache.get(key, {"items":[]})
 
@@ -80,12 +70,10 @@ class CartItemView(APIView):
 
 
 class CartItemDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
     def patch(self, request, product_id):
-        user_id = get_user_id(request)
-
-        if not user_id:
-            return Response({"detail": "X-User-ID header is required."}, status=status.HTTP_400_BAD_REQUEST)
-
+        user_id = request.user.id
         quantity = request.data.get("quantity")
         try:
             quantity = int(quantity)
@@ -107,11 +95,7 @@ class CartItemDetailView(APIView):
         return Response({"detail": "Product is not in cart."}, status=status.HTTP_404_NOT_FOUND)
 
     def delete(self, request, product_id):
-        user_id = get_user_id(request)
-
-        if not user_id:
-            return Response({"detail": "X-User-ID header is required."}, status=status.HTTP_400_BAD_REQUEST)
-
+        user_id = request.user.id
         key = get_cart_key(user_id)
         cart = cache.get(key, {"items":[]})
 
@@ -121,11 +105,9 @@ class CartItemDetailView(APIView):
 
 
 class CartClearView(APIView):
+    permission_classes = [IsAuthenticated]
+
     def delete(self, request):
-        user_id = get_user_id(request)
-
-        if not user_id:
-            return Response({"detail": "X-User-ID header is required."}, status=status.HTTP_400_BAD_REQUEST)
-
+        user_id = request.user.id
         cache.delete(get_cart_key(user_id))
         return Response({"items":[]})
