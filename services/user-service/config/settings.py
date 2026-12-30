@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "django_cleanup.apps.CleanupConfig",
     "django_celery_beat",
+     'drf_spectacular'
 ]
 
 
@@ -347,3 +348,10 @@ AUTH_USER_MODEL = "users.User"
 # LOGIN_REDIRECT_URL = "accounts:login"
 # LOGOUT_REDIRECT_URL = "home"
 # LOGIN_URL = "accounts:login"
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'User Service API',
+    'DESCRIPTION': 'OpenAPI documentation for the User Service.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+}

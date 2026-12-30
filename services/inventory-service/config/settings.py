@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     #local apps
     'inventory',
     'rest_framework',
+    'drf_spectacular',
     
     #third party apps
     'ckeditor',
@@ -242,4 +243,13 @@ LOGGING = {
         "handlers": ["console"],
         "level": "INFO",
     },
+}
+
+
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Catalog Service API',
+    'DESCRIPTION': 'OpenAPI documentation for the Catalog Service.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
 }

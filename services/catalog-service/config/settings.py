@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     #local apps
     'catalog',
     'rest_framework',
+    'drf_spectacular',
     
     #third party apps
     'ckeditor',
@@ -219,3 +220,11 @@ CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
 CELERY_RESULT_EXPIRES = config("CELERY_RESULT_EXPIRES", default=60 * 60 * 24, cast=int)
+
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Catalog Service API',
+    'DESCRIPTION': 'OpenAPI documentation for the Catalog Service.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+}

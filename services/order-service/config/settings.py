@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     #local apps
     'orders',
     'rest_framework',
+    'drf_spectacular',
     
     #third party apps
     'ckeditor',
@@ -242,4 +243,12 @@ LOGGING = {
         "handlers": ["console"],
         "level": "INFO",
     },
+}
+
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Order Service API',
+    'DESCRIPTION': 'OpenAPI documentation for the Order Service.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
 }
