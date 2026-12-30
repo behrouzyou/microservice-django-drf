@@ -125,10 +125,22 @@ services:
     volumes:
       - inventory_postgres_data:/var/lib/postgresql/data
 
+  inventory-worker:
+    build:
+      context: ./services/inventory-service
+    container_name: shop-inventory-worker
+    command: python manage.py consume_catalog_events
+    env_file:
+      - ./services/inventory-service/.env
+    depends_on:
+      - inventory-db
+      - rabbitmq
+    restart: unless-stopped
+
   inventory-service:
     build:
       context: ./services/inventory-service
-    container_name: shop-inventoy-service
+    container_name: shop-inventory-service
     command: python manage.py runserver 0.0.0.0:8003
     ports:
       - "9003:8003"
