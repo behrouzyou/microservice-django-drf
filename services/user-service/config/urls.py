@@ -34,6 +34,7 @@ def readiness_view(request):
         return HttpResponseServerError(f"Not Ready: {e!s}", content_type="text/plain")
 
 urlpatterns = [
+    path('metrics', include('django_prometheus.urls')),
     # admin panel url
     path("admin/", admin.site.urls),
     
