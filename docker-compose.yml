@@ -29,7 +29,7 @@ services:
     build:
       context: ./services/user-service
       dockerfile: Dockerfile
-    command: python manage.py runserver 0.0.0.0:8000
+    command: opentelemetry-instrument python manage.py runserver 0.0.0.0:8000
     ports:
       - "9000:8000"
     env_file:
@@ -58,7 +58,7 @@ services:
       context: ./services/catalog-service
       dockerfile: Dockerfile
     container_name: shop-catalog-service
-    command: python manage.py runserver 0.0.0.0:8001
+    command: opentelemetry-instrument python manage.py runserver 0.0.0.0:8001
     ports:
       - "9001:8001"
     env_file:
@@ -95,7 +95,7 @@ services:
     build:
       context: ./services/catalog-service
     container_name: shop-catalog-worker
-    command: celery -A config worker --loglevel=info
+    command: opentelemetry-instrument celery -A config worker --loglevel=info
     env_file:
       - ./services/catalog-service/.env
     depends_on:
@@ -107,7 +107,7 @@ services:
     build:
       context: ./services/cart-service
     container_name: shop-cart-service
-    command: python manage.py runserver 0.0.0.0:8002
+    command: opentelemetry-instrument python manage.py runserver 0.0.0.0:8002
     ports:
       - "9002:8002"
     env_file:
@@ -131,7 +131,7 @@ services:
     build:
       context: ./services/inventory-service
     container_name: shop-inventory-worker
-    command: python manage.py consume_catalog_events
+    command: opentelemetry-instrument python manage.py consume_catalog_events
     env_file:
       - ./services/inventory-service/.env
     depends_on:
@@ -143,7 +143,7 @@ services:
     build:
       context: ./services/inventory-service
     container_name: shop-inventory-service
-    command: python manage.py runserver 0.0.0.0:8003
+    command: opentelemetry-instrument python manage.py runserver 0.0.0.0:8003
     ports:
       - "9003:8003"
     env_file:
@@ -166,7 +166,7 @@ services:
     build:
       context: ./services/order-service
     container_name: shop-order-service
-    command: python manage.py runserver 0.0.0.0:8004
+    command: opentelemetry-instrument python manage.py runserver 0.0.0.0:8004
     ports:
       - "9004:8004"
     env_file:
@@ -324,6 +324,20 @@ services:
     restart: unless-stopped
 
 
+  tempo:
+    image: grafana/tempo:2.10.4
+    container_name: shop-tempo
+    command:
+      - -config.file=/etc/tempo/tempo.yml
+    ports:
+      - "3200:3200"
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - ./infrastructure/monitoring/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+      - tempo_data:/var/tempo
+    restart: unless-stopped
+
 volumes:
   user_postgres_data:
   catalog_postgres_data:
@@ -335,3 +349,4 @@ volumes:
   prometheus_data:
   alloy_data:
   loki_data:
+  tempo_data:
